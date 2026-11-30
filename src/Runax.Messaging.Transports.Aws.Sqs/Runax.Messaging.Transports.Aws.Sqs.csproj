@@ -1,4 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- AWSSDK.Core 4.1+ depends on System.IO.Hashing >= 11.0.0, which only ships net10.0+ assets
+       (net8.0/net9.0 bind its netstandard2.0 one) and whose buildTransitive targets warn on older
+       TFMs, failing the warnings-as-errors build. It cannot be pinned back to 10.0.x for net8.0/net9.0
+       (NU1109 downgrade error), so the warning is suppressed for those TFMs in the AWS projects only. -->
+  <PropertyGroup Condition="'$(TargetFramework)' == 'net8.0' Or '$(TargetFramework)' == 'net9.0'">
+    <SuppressTfmSupportBuildWarnings>true</SuppressTfmSupportBuildWarnings>
+  </PropertyGroup>
+
   <PropertyGroup>
     <Description>Amazon SQS transport for Runax.Messaging.</Description>
   </PropertyGroup>
