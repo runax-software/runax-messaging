@@ -9,11 +9,12 @@
   </PropertyGroup>
 
   <!-- Core / shared abstractions used by Runax.Messaging and every transport.
-       One version for all target frameworks, not a lower floor per TFM: the broker SDKs
-       already require Microsoft.Extensions.* 10.0.x from their net8.0 assets too (Azure.Core
-       -> Hosting.Abstractions 10.0.10, StackExchange.Redis -> Logging.Abstractions 10.0.13),
-       so pinning these back for net8.0/net9.0 only produces NU1109 downgrade errors. The
-       packages themselves are netstandard2.0/net8.0-compatible, so they load on .NET 8. -->
+       These are the net8.0/net9.0 versions and the baseline for every TFM: one 10.0.x
+       version, not a lower floor per TFM, because the broker SDKs already require
+       Microsoft.Extensions.* 10.0.x from their net8.0 assets too (Azure.Core ->
+       Hosting.Abstractions 10.0.10, StackExchange.Redis -> Logging.Abstractions 10.0.13),
+       so pinning lower only produces NU1109 downgrade errors. net10.0+ gets the 11.x line
+       from the "net10.0+" ItemGroup at the bottom of this file. -->
   <ItemGroup Label="Core">
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Extensions.Diagnostics.HealthChecks" Version="10.0.10" />
@@ -51,8 +52,29 @@
          registration and the hosted consumer end-to-end in tests. -->
     <PackageVersion Include="Microsoft.Extensions.Configuration" Version="10.0.14" />
     <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="10.0.14" />
-    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="10.8.0" />
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="11.0.1" />
     <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.10" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.10" />
+  </ItemGroup>
+
+  <!-- net10.0+: the Microsoft.Extensions.* 11.x line. 11.x ships no net8.0/net9.0 assets and
+       its buildTransitive targets warn ("doesn't support net8.0") on anything older than
+       net10.0, which warnings-as-errors turns into a build break, so net8.0/net9.0 keep the
+       10.0.x baseline above. The whole line moves together here: leaving one package behind
+       (e.g. Options) turns the others' 11.0.0 dependency on it into an NU1109 downgrade.
+       Microsoft.Extensions.Diagnostics.Testing is versioned by dotnet/extensions and 11.x
+       still supports net8.0, so it needs no split. -->
+  <ItemGroup Label="net10.0+" Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net10.0'))">
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Diagnostics.HealthChecks" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Hosting.Abstractions" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Options" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Configuration" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.Extensions.Hosting" Version="11.0.0" />
   </ItemGroup>
 </Project>
